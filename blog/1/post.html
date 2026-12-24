@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculando equilibrios de Nash con ecuaciones diferenciales</title>
+    
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 20px;
+            color: #333;
+        }
+        h1, h2 {
+            color: #222;
+        }
+        blockquote {
+            background-color: #f9f9f9;
+            border-left: 4px solid #0076ff;
+            margin: 20px 0;
+            padding: 15px 20px;
+            font-style: italic;
+            color: #555;
+        }
+        figure {
+            margin: 30px 0;
+            text-align: center;
+        }
+        figcaption {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 10px;
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .math-block {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <article>
+        <h1>Calculando equilibrios de Nash con ecuaciones diferenciales</h1>
+
+        <p><em>Nota: Al escribir este blog se asume cierta familiaridad con los conceptos de Equilibrio de Nash, estrategias puras y mixtas, valor esperado y demás terminología básica de teoría de juegos. Un conocimiento mínimo de variables aleatorias y ecuaciones diferenciales tampoco vendría mal.</em></p>
+        
+        <p>Hace un par de semanas mi amigo Bernat me mandó un mensaje proponiendo el siguiente problema:</p>
+        
+        <blockquote>
+            <p>Juegas contra otra persona a este juego: Tú escoges un número \(x\) entre \(0\) y \(1\) y el otro otro número \(y\) en entre \(0\) y \(1\) secretos. Se escoge un tercer número aleatorio uniforme entre \(0\) y \(1\). Si tu número no es el más grande de los tres, el otro jugador te paga \(x\). Si su número no es el más grande de los tres, le tienes que pagar \(y\) (ambos pagos se realizan a la vez si el tercer número resulta ser el más grande). ¿Estrategia óptima?</p>
+        </blockquote>
+        
+        <p>A esto siguió una discusión de un par de horas en que logramos resolver el problema, con un método basado en resolver una ecuación diferencial sobre la distribución de probabilidades de tal estrategia óptima. Opino que la forma en que llegamos a ella mola bastante, y además debería ser adaptable al problema de encontrar la estrategia óptima en juegos similares, así que por qué no merecería un blog explicándola.</p>
+
+        <h2>Primeros pasos</h2>
+        
+        <p>Para comenzar, dado que el juego es simétrico y de suma cero ninguna estrategia te garantizará ganar dinero, pero sí que debería ser posible encontrar una estrategia, posiblemente mixta, tal que independientemente de la estrategia del rival, tu valor esperado sea no negativo. Nótese que si ambos jugadores siguen tal estrategia, entonces nos encontraremos en un equilibrio de Nash simétrico. Por tanto buscar estrategias óptimas es equivalente a buscar equilibrios de Nash simétricos.</p>
+        
+        <p>Esto está bien, porque diversos teoremas garantizan la existencia de estos equilibrios bajo ciertas condiciones mínimas. Y el hecho de que sean simétricos nos disminuye el número de variable a considerar. No es difícil ver que para este juego ningún equilibrio puro existe. Debemos por tanto recurrir a buscar un equilibrio mixto.</p>
+        
+        <p>Podemos modelar la estrategia de ambos jugadores (que es la misma) con una función \(f(x)\), que representa la probabilidad de elegir un número menor que \(x\). Nótese que debemos tener \(f(0)=0, f(1)=1\) y la función debe ser creciente. Además, \(f'(x)\) será la función densidad de la variable aleatoria de la estrategia que seguimos.</p>
+        
+        <p>Definimos el soporte de la estrategia como el conjunto de puntos con \(f'(x)>0\). Intuitivamente es el equivalente continuo a lo que para estrategias discretas sería "el conjuno de puntos que escojemos con probabilidad no \(0\)". Usaremos extensivamente el siguiente lema:</p>
+        
+        <p><strong>Lema:</strong> Supón que tenemos un equilibrio de Nash, con estrategias mixtas \(E_1, E_2\). Entonces, cualquier estrategia pura \(E_p\) en el soporte de \(E_1\), el payout (resultado en valor esperado) de jugar \(E_p\) contra \(E_2\) es el mismo para todo \(E_p\).</p>
+        
+        <p>Sin entrar en detalles derivados de tener que argumentar sobre continuidad de funciones, esto es intuitivamente cierto porque si alguna estrategia que elijes con cierta probabilidad fuera peor que el resto, entonces modificar \(E_1\) para no elegirla sería una mejora, contradiciendo que \(E_1\) es mejor respuesta a \(E_2\) por formar un equilibrio de Nash.</p>
+        
+        <p>Nuestra idea va a ser explotar esto para conseguir una ecuación diferencial sobre \(f\) (la cuál asumiremos que es infinitamente diferenciable en el soporte), que nos diga que el valor esperado del que habla el lema es constante, y se haya de cumplir en todo el soporte de la estrategia deteminada por \(f\). Pensando en la forma del juego, resulta intuitivo asumir que el soporte de \(f\) será un intervalo, al cuál llamaremos \((L,R)\).</p>
+        
+        <p>Con toda la artillería preparada, ya estamos listos para empezar a plantear ecuaciones.</p>
+
+        <h2>La ecuación diferencial</h2>
+        
+        <p>Denotaremos por \(\mathbb E(x)\) como el valor esperado de la estrategia pura de elegir \(x\) frente a la estrategia definida por \(f\). El lema nos dice que \(\mathbb E(x)\) es constante, o equivalentemente que su derivada es \(0\), en el soporte de \(f\). Veamos como calcular este valor esperado.</p>
+        
+        <p>Por un lado, está el dinero que ganamos. De acuerdo al enunciado, ganamos \(x\) si y solo si \(x\) no es el número más grande de los tres. La probabilidad de que sí lo sea es fácilmente calculable como \(xf(x)\). Luego de media ganaremos \(x(1-xf(x))\) euros.</p>
+        
+        <p>Por otro lado, está el dinero que perdemos. Si el rival elije \(y<x\), entonces perdemos \(y\) euros. Dado que tenemos la función densidad de \(y\), que es \(f'\), este valor se puede calcular como la integral:</p>
+        
+        <div class="math-block">
+            \[\int_L^x yf'(y) \mathrm dy\]
+        </div>
+        
+        <p>Similarmente para el caso de \(y>x\) perdemos \(y\) euros con probabilidad \(1-y\), resultado en una pérdida esperada que se puede escribir como la integral</p>
+        
+        <div class="math-block">
+            \[\int_x^R y(1-y)f'(y) \mathrm dy\]
+        </div>
+        
+        <p>Juntándolo todo, obtenemos finalmente la expresión</p>
+        
+        <div class="math-block">
+            \[\mathbb E(x) = x(1-xf(x)) - \int_L^x yf'(y) \mathrm dy - \int_x^R y(1-y)f'(y) \mathrm dy\]
+        </div>
+        
+        <p>Y ahora transformamos la condición del lema en que la derivada de esto sea zero, resultando en la siguiente ecuación diferencial:</p>
+        
+        <div class="math-block">
+            \[0 = \frac{ \mathrm d \mathbb E(x)}{\mathrm dx} = (1-2xf-x^2f') - (xf') + x(1-x)f' = 1-2xf-2x^2f'\]
+        </div>
+        
+        <p>La ecuación resulta ser una EDO lineal y se puede por tanto resolver sistemáticamente. Se la metemos a un resolutor automático de EDOs, que nos dice que la solución es de la siguiente forma:</p>
+        
+        <div class="math-block">
+            \[f_C(x) = \frac{\ln x + C}{2x}\]
+        </div>
+
+        <h2>Adaptar la respuesta</h2>
+        
+        <figure>
+            <img src="grafica1.png" alt="Gráfica de valores C">
+            <figcaption>Gráfica para un par de valores de \(C\) entre \(1\) y \(2\)</figcaption>
+        </figure>
+        
+        <p>La respuesta de la diferencial nos deja a punto de acabar, pero aún debemos resolver un par de incógnitas. Primero, hay que ver que hacer en los puntos en que el valor de la expresión sea más pequeño que \(0\) o más grande que \(1\) y en los que la función es decreciente. Después, hay que determinar que valores de \(C\) nos sirven, porque hay alguna condición más que debería cumplir nuestra estrategia.</p>
+        
+        <p>Para la primera incógnita, la solución es muy sencilla. Si \(f_C(x)<0\), pondremos \(f(x)=0\), que se interpretará como que \(x\) es muy pequeño para estar en el soporte de nuestra estrategia. Nuestro valor de \(L\) será el mínimo con \(f_C(L)=0\), que se puede calcular como \(L=e^{-C}\). Similarmente, \(R\) será el primer punto con \(f_C(R)=1\), y a partir de él pondremos \(f(x)=1 \forall x\ge R\). Esto soluciona todos los problemas de valores fuera del dominio y de puntos en que la función es decreciente, mientras mantiene que la diferencial se cumpla en el soporte.</p>
+        
+        <p>Ahora, vamos al valor de \(C\). Claramente, para poder definir \(f\) como hemos hecho en el párrafo anterior ha de ser suficientemente grande para que el máximo de \(f_c(x)\) sea al menos \(1\). Derivando y igualando vemos que su máximo se da en \(x = e^{1-C}\) y tiene valor \(1/2e^{1-C}\), que es al menos \(1\) si \(C\ge 1+\ln 2\).</p>
+        
+        <p>La otra condición que tiene que cumplir \(C\) es hacer que ningún punto de fuera del soporte jugado contra \(f\) gane a la estrategia de jugar \(f\) (que en este caso es de valor esperado \(0\)), ya que eso contradiciría la definición de equilibrio de Nash (y recíprocamente, si se cumple esta condición, sabiendo que en el soporte se cumple la diferencial, es suficiente para confirmar que estamos en un equilibrio, pues nos dice que ninguna estrategia pura mejora a \(f\)).</p>
+        
+        <p>Jugar un punto más pequeño que \(L\) claramente es siempre peor que jugar \(L\), pues en ambos casos siempre cobras el número que elijas y pierdes una cantidad independiente de tu elección. Luego te interesa elegir lo más grande posible. Como \(L\) está en el límite del soporte, que cumple la diferencial, debería ser una estrategia de valor esperado \(0\), al igual que el resto del soporte.</p>
+        
+        <p>Luego están los puntos más grandes que \(R\). Como tu número es siempre más grande que el que genere \(f\), de media cobrarás \(x(1-x)\) euros y pagarás una cantidad de euros que es independiente del valor de \(x\). Esto significa que si \(R<1/2\), jugar \(1/2\) siempre será mejor que jugar \(R\). Similarmente, si \(R\ge 1/2\), jugar \(R\) será mejor que cualquier cosa a su derecha. Como jugar \(R\) debería tener valor esperado \(0\) (por la misma razón por la que jugar \(L\) lo tenía), esto nos impone la condición \(R\ge 1/2\).</p>
+        
+        <p>No es inmediato como transformar esta condición de \(R\) a \(C\). Pero notamos que en particular esta condición implica que el máximo de \(f_C(x)\) se dé en un punto mayor o igual a \(1/2\). Hemos calculado ya el punto en que se da el máximo como \(x = e^{1-C}\). Luego esto nos implica \(C\le 1 + \ln 2\). Juntando con la desigualdad de antes, nos queda que solo puede funcionar \(C=1+\ln 2\), que efectivamente cumple \(R=1/2\) y por tanto satisface todas las condiciones necesarias para formar un equilibrio.</p>
+        
+        <p>Finalmente, calculamos que el valor de \(L\) será \(e^{-(1+\ln 2)} = 1/2e\), y nuestra \(f\) nos queda como:</p>
+        
+        <div class="math-block">
+            \[f(x) =
+            \begin{cases} 
+            0, & \text{if } x \le 1/2e, \\
+            \frac{\ln 2x + 1}{2x}, & \text{if } 1/2e \leq x < 1/2, \\
+            1, & \text{if } x \geq 1/2.
+            \end{cases}\]
+        </div>
+
+        <figure>
+            <img src="grafica2.png" alt="Estrategia óptima f">
+            <figcaption>La estrategia óptima representada como \(f\)</figcaption>
+        </figure>
+
+        <figure>
+            <img src="grafica3.png" alt="Función de densidad">
+            <figcaption>La función densidad de la estrategia óptima, comparada con \(f\). Aquí vemos más claramente como dentro de su soporte toma los valores más pequeños con probabilidad muchísimo más alta que los grandes.</figcaption>
+        </figure>
+
+    </article>
+
+</body>
+</html>
