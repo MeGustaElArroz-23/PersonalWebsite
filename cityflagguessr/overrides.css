@@ -1,4 +1,49 @@
-/* Targeted visual refinements kept separate from the original compact stylesheet. */
+/* Reuse the visible world map when the player starts a round. */
+.hero-art .map {
+  min-height: 0;
+  background: transparent;
+  pointer-events: none;
+}
+
+.hero-art .leaflet-map-pane {
+  filter: grayscale(1) invert(1);
+  mix-blend-mode: screen;
+  opacity: .8;
+}
+
+.hero-art .leaflet-control-zoom {
+  display: none;
+}
+
+.hero-art .leaflet-control-attribution {
+  background: var(--bg);
+  color: var(--muted);
+}
+
+.hero-art .leaflet-control-attribution a {
+  color: var(--cyan);
+}
+
+.radar-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.radar-overlay .art-label {
+  color: var(--ink);
+  text-shadow: 0 1px 3px var(--bg);
+}
+
+.game-layout .flag-frame img[hidden] {
+  display: none;
+}
+
+#map-loading {
+  text-align: center;
+  padding: 18px;
+}
+
 .radar-sweep {
   inset: auto;
   width: 160%;

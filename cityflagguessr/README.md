@@ -17,7 +17,7 @@ The project is designed to be copied into an existing website. It has no build s
 
 ## Run the game
 
-The simplest option is to open `index.html` in a browser. For the most reliable local development experience, serve the folder with a small static server:
+Play through a local or online web server. Opening `index.html` directly displays a “Server required” message. To start a local server, run:
 
 ```bash
 cd /home/dario/Web/cityflagguessr
@@ -29,7 +29,7 @@ Then open <http://localhost:8000>.
 An internet connection is still needed for:
 
 - Leaflet, loaded from the unpkg CDN.
-- CARTO Voyager map tiles, which use OpenStreetMap data.
+- Standard OpenStreetMap tiles for both local and online play.
 - Google Fonts, if those fonts are not already cached.
 
 The municipal catalog is in `data/municipalities.js`, and its local images are in `assets/flags/`.
@@ -53,8 +53,7 @@ scripts/build_dataset.py      Resumable catalog generator
 | [Wikidata](https://www.wikidata.org/) | Municipality names, coordinates, country labels, and flag-file references | Queried only while preparing a new catalog manifest. |
 | [Wikimedia Commons](https://commons.wikimedia.org/) | Municipal flag files and their source attribution | Downloaded once into `assets/flags/`; every record retains its Commons file-page link. |
 | [Leaflet](https://leafletjs.com/) | Interactive map interface | Loaded from the unpkg CDN. |
-| [CARTO basemaps](https://carto.com/basemaps/) | Voyager map tiles | Map data includes OpenStreetMap contributors. |
-| [OpenStreetMap](https://www.openstreetmap.org/copyright) | Geographic map data and labels | Credited in the live map attribution. |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) | Map tiles and geographic data | Keep attribution visible and follow the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/), including sending a valid HTTP referrer. |
 
 Individual files on Wikimedia Commons can have different licenses and attribution requirements. The result screen links to the precise Commons file page for each displayed flag; retain those links and check file-specific licensing before republishing assets elsewhere.
 
@@ -131,7 +130,7 @@ The extraction is best-effort. Before publishing a large catalog, review a sampl
 
 ## Troubleshooting
 
-- **Map is blank:** confirm the browser has internet access and that your network permits unpkg and CARTO tile requests. The game itself and local flags can still load without a map connection.
+- **Map is blank:** check that the browser can reach `unpkg.com` and that requests to `tile.openstreetmap.org` include the site's referrer.
 - **The builder is throttled or fails temporarily:** wait and rerun `--download-all` or a small `--download-batch`; its state file makes it resume instead of starting over. Do not lower the delay below one second or run parallel download processes.
 - **Discovery reports zero eligible candidates:** read the `Eligibility check` line. The script now preserves the prior manifest rather than replacing it with an empty one; the summary identifies whether coordinates, file titles, missing image metadata, or raster quality caused the exclusions.
 - **A catalog build refuses to run:** download more files, or lower `--limit`; the builder intentionally will not replace a working catalog with a partial one.
